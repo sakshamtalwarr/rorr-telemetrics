@@ -17,6 +17,55 @@ const MOBILE_NUMBER_KEY = "oben_mobile_number";
 const PROFILE_STORAGE_KEY = "oben_profile";
 
 // =====================================================
+// ERROR MESSAGE EXTRACTOR
+// =====================================================
+
+export function extractErrorMessage(err, fallback = "Something went wrong.") {
+  if (!err) return fallback;
+  if (typeof err === "string") return err.trim() || fallback;
+
+  const candidates = [
+    err?.response?.data?.error,
+    err?.response?.data?.message,
+    err?.response?.data?.errors?.[0]?.message,
+    err?.response?.data?.details?.errors?.[0]?.message,
+    err?.response?.data,
+    err?.error,
+    err?.errors?.[0]?.message,
+    err?.message,
+  ];
+
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    if (typeof candidate === "string") {
+      if (candidate !== "[object Object]" && candidate.trim()) {
+        return candidate.trim();
+      }
+      continue;
+    }
+    if (typeof candidate === "object") {
+      const nested =
+        candidate.message ||
+        candidate.error_description ||
+        candidate.msg ||
+        candidate.errors?.[0]?.message ||
+        (typeof candidate.error === "string" ? candidate.error : candidate.error?.message);
+      if (typeof nested === "string" && nested.trim() && nested !== "[object Object]") {
+        return nested.trim();
+      }
+      try {
+        const serialized = JSON.stringify(candidate);
+        if (serialized && serialized !== "{}") return serialized;
+      } catch {
+        // ignore serialization error
+      }
+    }
+  }
+
+  return fallback;
+}
+
+// =====================================================
 // SEND OTP
 // =====================================================
 
@@ -45,9 +94,7 @@ export async function sendOtp(mobileNumber) {
 
     if (!response.data?.success) {
       throw new Error(
-        response.data?.error ||
-          response.data?.message ||
-          "Unable to send OTP."
+        extractErrorMessage(response.data, "Unable to send OTP.")
       );
     }
 
@@ -61,10 +108,7 @@ export async function sendOtp(mobileNumber) {
     );
 
     throw new Error(
-      error.response?.data?.error ||
-        error.response?.data?.message ||
-        error.message ||
-        "Unable to send OTP."
+      extractErrorMessage(error, "Unable to send OTP.")
     );
   }
 }
@@ -132,9 +176,7 @@ export async function verifyOtp(
       !token
     ) {
       throw new Error(
-        response.data?.error ||
-          response.data?.message ||
-          "OTP verification failed."
+        extractErrorMessage(response.data, "OTP verification failed.")
       );
     }
 
@@ -166,10 +208,7 @@ export async function verifyOtp(
     );
 
     throw new Error(
-      error.response?.data?.error ||
-        error.response?.data?.message ||
-        error.message ||
-        "OTP verification failed."
+      extractErrorMessage(error, "OTP verification failed.")
     );
   }
 }

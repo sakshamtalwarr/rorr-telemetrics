@@ -16,6 +16,7 @@ import GlassCard from "../common/GlassCard";
 import {
     sendOtp,
     verifyOtp,
+    extractErrorMessage,
 } from "../../services/authApi";
 
 
@@ -127,8 +128,7 @@ export default function Login({
 
 
             setError(
-                error.message ||
-                "Unable to send OTP."
+                extractErrorMessage(error, "Unable to send OTP.")
             );
 
 
@@ -251,9 +251,7 @@ export default function Login({
 
 
             setError(
-                error.response?.data?.error ||
-                error.message ||
-                "Invalid OTP."
+                extractErrorMessage(error, "Invalid OTP.")
             );
 
 

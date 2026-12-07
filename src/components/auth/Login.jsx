@@ -21,6 +21,7 @@ import {
 import {
   sendOtp,
   verifyOtp,
+  extractErrorMessage,
 } from "../../services/authApi";
 import RedDustBackground from "../common/RedDustBackground";
 
@@ -162,8 +163,7 @@ export default function Login({
       ) {
 
         throw new Error(
-          result?.error ||
-          "Unable to send verification code."
+          extractErrorMessage(result, "Unable to send verification code.")
         );
 
       }
@@ -223,9 +223,7 @@ export default function Login({
 
 
       setError(
-        error?.response?.data?.error ||
-        error?.message ||
-        "Unable to send verification code."
+        extractErrorMessage(error, "Unable to send verification code.")
       );
 
 
@@ -311,8 +309,7 @@ export default function Login({
       ) {
 
         throw new Error(
-          result?.error ||
-          "No access token received."
+          extractErrorMessage(result, "No access token received.")
         );
 
       }
@@ -445,9 +442,7 @@ export default function Login({
 
 
       setError(
-        error?.response?.data?.error ||
-        error?.message ||
-        "Invalid verification code."
+        extractErrorMessage(error, "Invalid verification code.")
       );
 
 
