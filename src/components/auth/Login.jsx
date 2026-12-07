@@ -154,12 +154,11 @@ export default function Login({
 
 
       const userId =
-        result?.userId;
+        result?.userId || null;
 
 
       if (
-        !result?.success ||
-        !userId
+        !result?.success
       ) {
 
         throw new Error(
@@ -178,10 +177,12 @@ export default function Login({
       // SAVE TEMPORARY LOGIN INFORMATION
       // =================================================
 
-      localStorage.setItem(
-        "oben_pending_user_id",
-        userId
-      );
+      if (userId) {
+        localStorage.setItem(
+          "oben_pending_user_id",
+          userId
+        );
+      }
 
 
       localStorage.setItem(
@@ -331,21 +332,22 @@ export default function Login({
 
 
       // =================================================
-      // GET USER ID
+      // GET USER ID (from response, JWT payload, or pending storage)
       // =================================================
 
-      const userId =
-        localStorage.getItem(
-          "oben_pending_user_id"
-        );
+      let userId =
+        result?.userId ||
+        localStorage.getItem("oben_pending_user_id");
 
-
-      if (!userId) {
-
-        throw new Error(
-          "User ID missing. Please request OTP again."
-        );
-
+      if (!userId && token) {
+        try {
+          const payloadB64 = token.split(".")[1]?.replace(/-/g, "+").replace(/_/g, "/");
+          if (payloadB64) {
+            userId = JSON.parse(atob(payloadB64))?.userId || null;
+          }
+        } catch {
+          // ignore JWT decode errors
+        }
       }
 
 
@@ -364,10 +366,12 @@ export default function Login({
       );
 
 
-      localStorage.setItem(
-        "oben_user_id",
-        userId
-      );
+      if (userId) {
+        localStorage.setItem(
+          "oben_user_id",
+          userId
+        );
+      }
 
 
       localStorage.setItem(
