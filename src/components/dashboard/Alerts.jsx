@@ -18,9 +18,22 @@ import {
   ExternalLink,
   RotateCcw,
   SlidersHorizontal,
+  Smartphone,
+  BarChart3,
+  Send,
+  Loader2,
 } from "lucide-react";
 
 import GlassCard from "../common/GlassCard";
+import {
+  isPushSupported,
+  getCurrentPushSubscription,
+  subscribeToPush,
+  unsubscribeFromPush,
+  updatePushPreferences,
+  sendTestPushNotification,
+  sendWeeklyReportNotification,
+} from "../../services/pushApi";
 
 // =====================================================
 // AUTHENTIC OBEN TELEMATICS ALERT TYPES & TEMPLATES
@@ -123,6 +136,100 @@ export default function Alerts({ alerts = [], onNavigate = null }) {
   const [sosCountdown, setSosCountdown] = useState(null); // null or number of seconds (e.g. 30)
   const [sosDispatched, setSosDispatched] = useState(false);
   const [soundMuted, setSoundMuted] = useState(false);
+
+  // Mobile PWA Push Notification state
+  const [pushSupported] = useState(() => isPushSupported());
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushLoading, setPushLoading] = useState(false);
+  const [pushStatus, setPushStatus] = useState("");
+  const [pushPrefs, setPushPrefs] = useState(() => {
+    try {
+      const saved = localStorage.getItem("oben_push_prefs");
+      return saved ? JSON.parse(saved) : { alerts: true, weeklyReport: true };
+    } catch {
+      return { alerts: true, weeklyReport: true };
+    }
+  });
+
+  useEffect(() => {
+    let active = true;
+    getCurrentPushSubscription()
+      .then((sub) => {
+        if (active) setPushEnabled(Boolean(sub));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleTogglePush = async () => {
+    setPushStatus("");
+    setPushLoading(true);
+    try {
+      if (pushEnabled) {
+        await unsubscribeFromPush();
+        setPushEnabled(false);
+        setPushStatus("Mobile push notifications turned off.");
+      } else {
+        await subscribeToPush(pushPrefs);
+        setPushEnabled(true);
+        setPushStatus("Mobile push notifications enabled for this device!");
+      }
+    } catch (err) {
+      setPushStatus(err?.message || "Unable to update push notification setting.");
+    } finally {
+      setPushLoading(false);
+    }
+  };
+
+  const handleTogglePref = async (key) => {
+    const nextPrefs = { ...pushPrefs, [key]: !pushPrefs[key] };
+    setPushPrefs(nextPrefs);
+    try {
+      localStorage.setItem("oben_push_prefs", JSON.stringify(nextPrefs));
+    } catch {
+      // ignore
+    }
+    if (pushEnabled) {
+      try {
+        await updatePushPreferences(nextPrefs);
+      } catch (err) {
+        setPushStatus(err?.message || "Could not sync preference with server.");
+      }
+    }
+  };
+
+  const handleSendTestPush = async () => {
+    setPushLoading(true);
+    setPushStatus("");
+    try {
+      const res = await sendTestPushNotification();
+      setPushStatus(
+        res.sent > 0
+          ? `Test notification sent (${res.sent} device${res.sent === 1 ? "" : "s"}).`
+          : "No subscribed devices found. Enable notifications first."
+      );
+    } catch (err) {
+      setPushStatus(err?.message || "Failed to send test notification.");
+    } finally {
+      setPushLoading(false);
+    }
+  };
+
+  const handleSendWeeklyReport = async () => {
+    setPushLoading(true);
+    setPushStatus("");
+    try {
+      const res = await sendWeeklyReportNotification();
+      const body = res?.summary?.body;
+      setPushStatus(body ? `Weekly report sent: ${body}` : "Weekly report notification sent!");
+    } catch (err) {
+      setPushStatus(err?.message || "Failed to send weekly report.");
+    } finally {
+      setPushLoading(false);
+    }
+  };
 
   // Sync incoming server alerts if provided
   useEffect(() => {
@@ -241,6 +348,99 @@ export default function Alerts({ alerts = [], onNavigate = null }) {
               </button>
             )}
           </div>
+        </div>
+
+        {/* MOBILE PWA PUSH NOTIFICATIONS & WEEKLY REPORT */}
+        <div className="mb-5 p-4 rounded-2xl bg-black/50 border border-white/10 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className={`p-2 rounded-xl border ${pushEnabled ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400" : "bg-white/5 border-white/10 text-slate-400"}`}>
+                <Smartphone className="w-4 h-4" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-100">
+                  Mobile PWA Notifications & Weekly Report
+                </h4>
+                <p className="text-[11px] text-slate-400">
+                  {pushSupported
+                    ? pushEnabled
+                      ? "Connected — receive real-time bike alerts & Sunday 8 PM IST ride summaries"
+                      : "Enable push alerts on your installed mobile PWA"
+                    : "Install this app to your Home Screen to enable mobile push notifications"}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={!pushSupported || pushLoading}
+              onClick={handleTogglePush}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95 disabled:opacity-50 ${
+                pushEnabled
+                  ? "bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30"
+                  : "bg-red-600 hover:bg-red-500 text-white shadow-md shadow-red-600/30"
+              }`}
+            >
+              {pushLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <BellRing className="w-3.5 h-3.5" />}
+              {pushEnabled ? "Push Enabled" : "Enable Mobile Push"}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => handleTogglePref("alerts")}
+              className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold border transition-all ${
+                pushPrefs.alerts
+                  ? "bg-red-500/15 border-red-500/40 text-red-200"
+                  : "bg-white/5 border-white/10 text-slate-400"
+              }`}
+            >
+              {pushPrefs.alerts ? "✓ Live Vehicle Alerts" : "Live Vehicle Alerts (Off)"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleTogglePref("weeklyReport")}
+              className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold border transition-all flex items-center gap-1 ${
+                pushPrefs.weeklyReport
+                  ? "bg-amber-500/15 border-amber-500/40 text-amber-200"
+                  : "bg-white/5 border-white/10 text-slate-400"
+              }`}
+            >
+              <BarChart3 className="w-3 h-3" />
+              {pushPrefs.weeklyReport ? "✓ Weekly Ride Report" : "Weekly Ride Report (Off)"}
+            </button>
+
+            {pushEnabled && (
+              <>
+                <button
+                  type="button"
+                  disabled={pushLoading}
+                  onClick={handleSendTestPush}
+                  className="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 flex items-center gap-1 transition-all disabled:opacity-50"
+                >
+                  <Send className="w-3 h-3" />
+                  Test Push
+                </button>
+                <button
+                  type="button"
+                  disabled={pushLoading}
+                  onClick={handleSendWeeklyReport}
+                  className="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 flex items-center gap-1 transition-all disabled:opacity-50"
+                >
+                  <BarChart3 className="w-3 h-3" />
+                  Send Weekly Report Now
+                </button>
+              </>
+            )}
+          </div>
+
+          {pushStatus && (
+            <p className="text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5">
+              {pushStatus}
+            </p>
+          )}
         </div>
 
         {/* CATEGORY FILTER CHIPS */}
