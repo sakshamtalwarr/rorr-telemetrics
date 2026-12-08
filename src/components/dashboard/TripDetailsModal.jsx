@@ -501,14 +501,14 @@ export default function TripDetailsModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-xl flex items-center justify-center p-2 sm:p-4 animate-fade-in">
+    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center sm:p-4 animate-fade-in">
       {/* Volcanic Red & Carbon Black Clay Modal */}
-      <div className="w-full max-w-md sm:max-w-lg min-h-screen sm:min-h-0 sm:rounded-3xl bg-gradient-to-b from-[#131520] via-[#0B0C12] to-black text-white shadow-[0_0_50px_rgba(220,38,38,0.35)] flex flex-col overflow-hidden border border-red-500/30">
+      <div className="w-full max-w-md sm:max-w-lg h-[100dvh] sm:h-auto sm:max-h-[90vh] sm:rounded-3xl bg-gradient-to-b from-[#131520] via-[#0B0C12] to-black text-white shadow-[0_0_50px_rgba(220,38,38,0.35)] flex flex-col overflow-hidden border border-red-500/30">
         
         {/* =========================================================
             HEADER (VOLCANIC RED & CARBON CLAY)
         ========================================================= */}
-        <header className="bg-black/80 border-b border-red-500/20 px-4 py-3.5 flex items-center justify-between sticky top-0 z-20 backdrop-blur-xl">
+        <header className="shrink-0 bg-black/80 border-b border-red-500/20 px-4 py-3 flex items-center justify-between z-20 backdrop-blur-xl">
           <button
             type="button"
             onClick={onClose}
@@ -544,7 +544,7 @@ export default function TripDetailsModal({
         {/* =========================================================
             MAP SECTION WITH DARK LEAFLET TILES & GLOWING ROUTE
         ========================================================= */}
-        <div className="relative h-64 sm:h-72 w-full bg-[#07080C] border-b border-red-500/20">
+        <div className="relative shrink-0 h-56 sm:h-72 w-full bg-[#07080C] border-b border-red-500/20">
           <ErrorBoundary>
             <div ref={mapContainerRef} className="w-full h-full z-0" />
           </ErrorBoundary>
@@ -576,45 +576,37 @@ export default function TripDetailsModal({
         {/* =========================================================
             BODY CONTENT
         ========================================================= */}
-        <div className="p-4 space-y-4 overflow-y-auto custom-scrollbar flex-1">
+        <div className="p-4 space-y-3 overflow-y-auto custom-scrollbar flex-1 min-h-0">
           {/* =======================================================
               START & END ADDRESS TIMELINE (DARK GLASS CARDS)
           ======================================================= */}
-          <div className="space-y-2">
-            {/* START CARD */}
-            <div className="bg-black/60 p-3.5 rounded-2xl border border-white/10 shadow-inner">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-1">
-                <Clock className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Start Time:</span>
-                <strong className="text-white font-mono">{startTimeStr}</strong>
+          <div className="bg-black/60 p-3 rounded-2xl border border-white/10 shadow-inner">
+            {[
+              { label: "Start", time: startTimeStr, address: startAddress, dot: "bg-emerald-400" },
+              { label: "End", time: endTimeStr, address: endAddress, dot: "bg-red-500" },
+            ].map((stop, i) => (
+              <div key={stop.label} className="flex gap-3">
+                <div className="flex flex-col items-center pt-1">
+                  <span className={`w-2.5 h-2.5 rounded-full ${stop.dot}`} />
+                  {i === 0 && <span className="flex-1 w-px border-l-2 border-dotted border-red-500/50 my-1" />}
+                </div>
+                <div className={`min-w-0 flex-1 ${i === 0 ? "pb-2.5" : ""}`}>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{stop.label}</span>
+                    <strong className="text-xs text-white font-mono">{stop.time}</strong>
+                  </div>
+                  <p className="text-xs text-slate-300 leading-snug line-clamp-2" title={stop.address}>
+                    {stop.address}
+                  </p>
+                </div>
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed font-mono">
-                {startAddress}
-              </p>
-            </div>
-
-            {/* DOTTED RED CONNECTOR */}
-            <div className="flex items-center pl-6">
-              <div className="border-l-2 border-dotted border-red-500/50 h-3" />
-            </div>
-
-            {/* END CARD */}
-            <div className="bg-black/60 p-3.5 rounded-2xl border border-white/10 shadow-inner">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-1">
-                <Clock className="w-3.5 h-3.5 text-red-400" />
-                <span>End Time:</span>
-                <strong className="text-white font-mono">{endTimeStr}</strong>
-              </div>
-              <p className="text-xs text-slate-300 leading-relaxed font-mono">
-                {endAddress}
-              </p>
-            </div>
+            ))}
           </div>
 
           {/* =======================================================
               TIP TO IMPROVE RIDE (VOLCANIC RED GRADIENT)
           ======================================================= */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-r from-red-950/40 via-black/80 to-red-950/30 border border-amber-500/40 shadow-sm flex items-start gap-3">
+          <div className="p-3 rounded-2xl bg-gradient-to-r from-red-950/40 via-black/80 to-red-950/30 border border-amber-500/40 shadow-sm flex items-start gap-3">
             <div className="p-1.5 rounded-xl bg-amber-500/20 text-amber-400 mt-0.5 border border-amber-500/30">
               <Smile className="w-4 h-4 stroke-[2.2]" />
             </div>
@@ -631,13 +623,13 @@ export default function TripDetailsModal({
           {/* =======================================================
               METRIC CARDS GRID (3 COLUMNS X 2 ROWS)
           ======================================================= */}
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-3 gap-2">
             {metricCards.map((card) => {
               const Icon = card.icon;
               return (
                 <div
                   key={card.id}
-                  className="bg-black/60 hover:bg-red-950/20 p-3 rounded-2xl border border-red-500/20 hover:border-red-500/40 shadow-inner flex flex-col justify-between min-h-[92px] relative transition-all"
+                  className="bg-black/60 hover:bg-red-950/20 p-2.5 rounded-2xl border border-red-500/20 hover:border-red-500/40 shadow-inner flex flex-col justify-between min-h-[76px] relative transition-all"
                 >
                   <div className="flex items-start justify-between">
                     <Icon className="w-4 h-4 text-red-400" />
@@ -660,7 +652,7 @@ export default function TripDetailsModal({
                     </div>
                   )}
 
-                  <div className="mt-2">
+                  <div className="mt-1.5">
                     <span className="text-[9px] font-bold text-slate-400 tracking-wider uppercase block truncate font-mono">
                       {card.title}
                     </span>
@@ -673,30 +665,31 @@ export default function TripDetailsModal({
             })}
           </div>
 
-          {/* Action Footer */}
-          <div className="pt-2 flex items-center gap-2">
+        </div>
+
+        {/* Action Footer */}
+        <div className="shrink-0 px-4 py-3 border-t border-white/10 bg-black/70 flex items-center gap-2" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex-1 py-3 rounded-2xl bg-black/60 hover:bg-black border border-white/10 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider transition-all"
+          >
+            Close
+          </button>
+
+          {onOpenFullMap && (
             <button
               type="button"
-              onClick={onClose}
-              className="flex-1 py-3 rounded-2xl bg-black/60 hover:bg-black border border-white/10 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider transition-all"
+              onClick={() => {
+                onClose();
+                onOpenFullMap(trip);
+              }}
+              className="flex-1 py-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-red-600/30 flex items-center justify-center gap-1.5"
             >
-              Close
+              <span>Full Map</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
-
-            {onOpenFullMap && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenFullMap(trip);
-                }}
-                className="flex-1 py-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-red-600/30 flex items-center justify-center gap-1.5"
-              >
-                <span>Full Map</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </div>
