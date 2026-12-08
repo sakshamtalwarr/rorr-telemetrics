@@ -35,7 +35,7 @@ export async function getCurrentPushSubscription() {
   return registration.pushManager.getSubscription();
 }
 
-export async function subscribeToPush(preferences = { alerts: true, weeklyReport: true }) {
+export async function subscribeToPush(preferences = {}) {
   if (!isPushSupported()) {
     throw new Error("Push notifications are not supported in this browser. On iPhone, install this app to Home Screen first.");
   }
@@ -137,6 +137,19 @@ export async function sendWeeklyReportNotification() {
   const data = await res.json();
   if (!res.ok || !data?.success) {
     throw new Error(data?.error || "Failed to send weekly report notification.");
+  }
+  return data;
+}
+
+export async function sendMonthlyReportNotification() {
+  const res = await fetch(`${API_BASE}/api/push/monthly-report`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+  });
+  if (res.status === 401) handleUnauthorized();
+  const data = await res.json();
+  if (!res.ok || !data?.success) {
+    throw new Error(data?.error || "Failed to send monthly report notification.");
   }
   return data;
 }

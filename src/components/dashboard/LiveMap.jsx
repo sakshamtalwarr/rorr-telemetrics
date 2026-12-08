@@ -32,7 +32,7 @@ import GlassCard from "../common/GlassCard";
 import ErrorBoundary from "../common/ErrorBoundary";
 import { tripTracker } from "../../services/tripTrackerService";
 import { fetchRoadRoute } from "../../services/roadRouteService";
-import { getAreaName, getBangaloreAreaName, getTripRouteTitle } from "../../utils/locationUtils";
+import { getAreaName, getBangaloreAreaName, getTripRouteTitle, usePlaceNames } from "../../utils/locationUtils";
 
 // =====================================================
 // DEFAULT LOCATION (Delhi NCR, India)
@@ -195,6 +195,7 @@ export default function LiveMap({
   onSelectTrip = null,
   activeTrip = null,
 }) {
+  usePlaceNames(); // re-render when place names load
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
   const markerRef = useRef(null);
@@ -648,7 +649,8 @@ export default function LiveMap({
 
     // 2. Add Start Marker (Point A)
     const startPoint = coords[0];
-    const startLocName =
+    // Evaluated when the popup opens, so it shows the latest place name.
+    const startLocName = () =>
       (startPoint && getAreaName(startPoint[0], startPoint[1])) ||
       currentTripToDisplay.startLocationName ||
       "Origin";
@@ -664,11 +666,11 @@ export default function LiveMap({
       zIndexOffset: 900,
     }).addTo(map);
 
-    startMarker.bindPopup(`
+    startMarker.bindPopup(() => `
       <div style="font-family:sans-serif; color:#fff; background:#0B0C11; padding:8px 12px; border-radius:10px; border:1px solid #10b981;">
         <span style="color:#10b981; font-weight:bold; font-size:12px;">🟢 START POINT</span>
         <div style="font-size:11px; color:#cbd5e1; margin-top:4px;">
-          <b>${startLocName}</b><br/>
+          <b>${startLocName()}</b><br/>
           Time: <b>${startTimeText}</b><br/>
           Start SOC: <b>${startSocVal}%</b>
         </div>
@@ -678,7 +680,7 @@ export default function LiveMap({
 
     // 3. Add Destination Marker (Point B / Finish)
     const endPoint = coords[coords.length - 1];
-    const endLocName =
+    const endLocName = () =>
       (endPoint && getAreaName(endPoint[0], endPoint[1])) ||
       currentTripToDisplay.endLocationName ||
       "Destination";
@@ -691,11 +693,11 @@ export default function LiveMap({
       zIndexOffset: 950,
     }).addTo(map);
 
-    endMarker.bindPopup(`
+    endMarker.bindPopup(() => `
       <div style="font-family:sans-serif; color:#fff; background:#0B0C11; padding:8px 12px; border-radius:10px; border:1px solid #ef4444;">
         <span style="color:#ef4444; font-weight:bold; font-size:12px;">🏁 DESTINATION</span>
         <div style="font-size:11px; color:#cbd5e1; margin-top:4px;">
-          <b>${endLocName}</b><br/>
+          <b>${endLocName()}</b><br/>
           Distance: <b>${distVal} km</b><br/>
           Duration: <b>${durVal} min</b><br/>
           Top Speed: <b>${speedVal} km/h</b>

@@ -25,7 +25,7 @@ import {
   getISTDateKey,
   formatDuration,
 } from "../../utils/dateUtils";
-import { getTripRouteTitle } from "../../utils/locationUtils";
+import { getTripRouteTitle, usePlaceNames } from "../../utils/locationUtils";
 
 export function getFilterPresets() {
   const now = new Date();
@@ -77,6 +77,7 @@ export default function TripLogs({
   onFilterChange = null,
   liveData = null,
 }) {
+  usePlaceNames(); // re-render when place names load
   const [selectedSessionForModal, setSelectedSessionForModal] = useState(null);
   const [showCustomDates, setShowCustomDates] = useState(false);
   const presets = useMemo(() => getFilterPresets(), []);

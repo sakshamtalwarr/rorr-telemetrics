@@ -22,6 +22,9 @@ import {
   BarChart3,
   Send,
   Loader2,
+  CalendarDays,
+  BatteryCharging,
+  Bell,
 } from "lucide-react";
 
 import GlassCard from "../common/GlassCard";
@@ -33,7 +36,24 @@ import {
   updatePushPreferences,
   sendTestPushNotification,
   sendWeeklyReportNotification,
+  sendMonthlyReportNotification,
 } from "../../services/pushApi";
+
+const DEFAULT_PUSH_PREFS = {
+  alerts: true,
+  charging: true,
+  geofence: true,
+  weeklyReport: true,
+  monthlyReport: true,
+};
+
+const PUSH_PREF_OPTIONS = [
+  { key: "alerts", label: "Vehicle Alerts", Icon: Bell },
+  { key: "charging", label: "Charging & Battery", Icon: BatteryCharging },
+  { key: "geofence", label: "Geofence", Icon: MapPin },
+  { key: "weeklyReport", label: "Weekly Report", Icon: BarChart3 },
+  { key: "monthlyReport", label: "Monthly Report", Icon: CalendarDays },
+];
 
 // =====================================================
 // AUTHENTIC OBEN TELEMATICS ALERT TYPES & TEMPLATES
@@ -145,9 +165,9 @@ export default function Alerts({ alerts = [], onNavigate = null }) {
   const [pushPrefs, setPushPrefs] = useState(() => {
     try {
       const saved = localStorage.getItem("oben_push_prefs");
-      return saved ? JSON.parse(saved) : { alerts: true, weeklyReport: true };
+      return { ...DEFAULT_PUSH_PREFS, ...(saved ? JSON.parse(saved) : {}) };
     } catch {
-      return { alerts: true, weeklyReport: true };
+      return { ...DEFAULT_PUSH_PREFS };
     }
   });
 
@@ -212,6 +232,20 @@ export default function Alerts({ alerts = [], onNavigate = null }) {
       );
     } catch (err) {
       setPushStatus(err?.message || "Failed to send test notification.");
+    } finally {
+      setPushLoading(false);
+    }
+  };
+
+  const handleSendMonthlyReport = async () => {
+    setPushLoading(true);
+    setPushStatus("");
+    try {
+      const res = await sendMonthlyReportNotification();
+      const body = res?.summary?.body;
+      setPushStatus(body ? `Monthly report sent: ${body}` : "Monthly report notification sent!");
+    } catch (err) {
+      setPushStatus(err?.message || "Failed to send monthly report.");
     } finally {
       setPushLoading(false);
     }
@@ -387,30 +421,21 @@ export default function Alerts({ alerts = [], onNavigate = null }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => handleTogglePref("alerts")}
-              className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold border transition-all ${
-                pushPrefs.alerts
-                  ? "bg-red-500/15 border-red-500/40 text-red-200"
-                  : "bg-white/5 border-white/10 text-slate-400"
-              }`}
-            >
-              {pushPrefs.alerts ? "✓ Live Vehicle Alerts" : "Live Vehicle Alerts (Off)"}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleTogglePref("weeklyReport")}
-              className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold border transition-all flex items-center gap-1 ${
-                pushPrefs.weeklyReport
-                  ? "bg-amber-500/15 border-amber-500/40 text-amber-200"
-                  : "bg-white/5 border-white/10 text-slate-400"
-              }`}
-            >
-              <BarChart3 className="w-3 h-3" />
-              {pushPrefs.weeklyReport ? "✓ Weekly Ride Report" : "Weekly Ride Report (Off)"}
-            </button>
+            {PUSH_PREF_OPTIONS.map(({ key, label, Icon }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => handleTogglePref(key)}
+                className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold border transition-all flex items-center gap-1 ${
+                  pushPrefs[key]
+                    ? "bg-red-500/15 border-red-500/40 text-red-200"
+                    : "bg-white/5 border-white/10 text-slate-400"
+                }`}
+              >
+                <Icon className="w-3 h-3" />
+                {pushPrefs[key] ? `✓ ${label}` : `${label} (Off)`}
+              </button>
+            ))}
 
             {pushEnabled && (
               <>
@@ -431,6 +456,15 @@ export default function Alerts({ alerts = [], onNavigate = null }) {
                 >
                   <BarChart3 className="w-3 h-3" />
                   Send Weekly Report Now
+                </button>
+                <button
+                  type="button"
+                  disabled={pushLoading}
+                  onClick={handleSendMonthlyReport}
+                  className="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 flex items-center gap-1 transition-all disabled:opacity-50"
+                >
+                  <CalendarDays className="w-3 h-3" />
+                  Send Monthly Report Now
                 </button>
               </>
             )}

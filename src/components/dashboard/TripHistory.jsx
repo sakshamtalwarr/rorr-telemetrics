@@ -36,7 +36,7 @@ import {
   formatISTDate,
 } from "../../utils/dateUtils";
 import { fetchRoadRoute } from "../../services/roadRouteService";
-import { getTripRouteTitle } from "../../utils/locationUtils";
+import { getTripRouteTitle, usePlaceNames } from "../../utils/locationUtils";
 import { tripTracker } from "../../services/tripTrackerService";
 
 const DEFAULT_LAT = 28.6139;
@@ -49,6 +49,7 @@ export default function TripHistory({
   tripFilter = null,
   onFilterChange = null,
 }) {
+  usePlaceNames(); // re-render when place names load
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const polylineRef = useRef(null);

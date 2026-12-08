@@ -177,6 +177,15 @@ export const vehicleApi = {
 
 
   // ===================================================
+  // ALL ROUTES (every ride with its GPS path)
+  // ===================================================
+
+  getAllRoutes(days = 90) {
+    return request(`/api/vehicle/all-routes?days=${encodeURIComponent(days)}`);
+  },
+
+
+  // ===================================================
   // ALERTS
   // ===================================================
 

@@ -34,6 +34,7 @@ import FaultPanel from "./components/dashboard/FaultPanel";
 import RidingTrends from "./components/dashboard/RidingTrends";
 import TripLogs from "./components/dashboard/TripLogs";
 import TripHistory from "./components/dashboard/TripHistory";
+import AllRidesMap from "./components/dashboard/AllRidesMap";
 import TripDetailsModal from "./components/dashboard/TripDetailsModal";
 import Alerts from "./components/dashboard/Alerts";
 import Profile from "./pages/Profile";
@@ -983,6 +984,8 @@ export default function Dashboard({ profile, onLogout }) {
               tripFilter={tripFilter}
               onFilterChange={changeTripFilter}
             />
+
+            <AllRidesMap />
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <RidingTrends />

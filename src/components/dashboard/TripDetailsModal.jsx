@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useMemo } from "react";
+import { createPortal } from "react-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {
@@ -25,7 +26,7 @@ import {
   formatDuration,
 } from "../../utils/dateUtils";
 import { fetchRoadRoute } from "../../services/roadRouteService";
-import { getAreaName } from "../../utils/locationUtils";
+import { getPlaceAddress, usePlaceNames } from "../../utils/locationUtils";
 import { tripTracker } from "../../services/tripTrackerService";
 
 // Volcanic Red & Black Leaflet Markers
@@ -95,6 +96,7 @@ export default function TripDetailsModal({
   liveData = null,
   onOpenFullMap = null,
 }) {
+  const placesVersion = usePlaceNames();
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const polylineRef = useRef(null);
@@ -239,9 +241,9 @@ export default function TripDetailsModal({
       return "Origin Location";
     }
 
-    const area = getAreaName(sLat, sLng);
+    const area = getPlaceAddress(sLat, sLng);
     return area || `GPS: ${sLat.toFixed(5)}° N, ${sLng.toFixed(5)}° E`;
-  }, [trip, routePoints]);
+  }, [trip, routePoints, placesVersion]);
 
   const endAddress = useMemo(() => {
     if (trip?.endAddress && !trip.endAddress.includes("Kumara Park") && !trip.endAddress.includes("Bengaluru")) {
@@ -258,9 +260,9 @@ export default function TripDetailsModal({
       return "Destination Point";
     }
 
-    const area = getAreaName(eLat, eLng);
+    const area = getPlaceAddress(eLat, eLng);
     return area || `GPS: ${eLat.toFixed(5)}° N, ${eLng.toFixed(5)}° E`;
-  }, [trip, routePoints]);
+  }, [trip, routePoints, placesVersion]);
 
   // Ride tip
   const rideTip =
@@ -500,8 +502,11 @@ export default function TripDetailsModal({
     },
   ];
 
-  return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center sm:p-4 animate-fade-in">
+  // Portal to <body>: ancestors with CSS transforms (page animations)
+  // would otherwise break `position: fixed` and push the panel into the
+  // page flow.
+  return createPortal(
+    <div className="fixed inset-0 z-[2000] bg-black/85 backdrop-blur-xl flex items-center justify-center sm:p-4 animate-fade-in">
       {/* Volcanic Red & Carbon Black Clay Modal */}
       <div className="w-full max-w-md sm:max-w-lg h-[100dvh] sm:h-auto sm:max-h-[90vh] sm:rounded-3xl bg-gradient-to-b from-[#131520] via-[#0B0C12] to-black text-white shadow-[0_0_50px_rgba(220,38,38,0.35)] flex flex-col overflow-hidden border border-red-500/30">
         
@@ -692,6 +697,7 @@ export default function TripDetailsModal({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
