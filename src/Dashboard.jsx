@@ -9,7 +9,6 @@ import {
   Battery,
   Gauge,
   Navigation,
-  Thermometer,
   Zap,
   MapPin,
   Activity,
@@ -100,6 +99,18 @@ function getPageFromHash() {
 // =====================================================
 // DASHBOARD COMPONENT (DUALTONE RED & BLACK CLAY)
 // =====================================================
+
+// "3 min ago" / "2 h ago" / "4 d ago" for the last telemetry packet.
+function formatTimeAgo(ms) {
+  const t = Number(ms);
+  if (!t) return "—";
+  const mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+  if (mins < 1) return "JUST NOW";
+  if (mins < 60) return `${mins} MIN AGO`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} H AGO`;
+  return `${Math.round(hours / 24)} D AGO`;
+}
 
 export default function Dashboard({ profile, onLogout }) {
   const { liveData, connectionStatus } = useVehicleTelemetry();
@@ -641,12 +652,14 @@ export default function Dashboard({ profile, onLogout }) {
                 variant="wine" // Deep Dark Red Wine Clay Card
               />
 
+              {/* Oben's cloud never reports motor temperature (always 0),
+                  so show the odometer instead. */}
               <MetricCard
-                title="Motor Temp"
-                value={liveData?.motorTemperature ?? 0}
-                unit="°C"
-                icon={Thermometer}
-                iconClass={liveData?.motorTemperature > 80 ? "text-red-500" : "text-slate-300"}
+                title="Odometer"
+                value={Number(liveData?.odometer ?? 0).toLocaleString("en-IN")}
+                unit="km"
+                icon={Gauge}
+                iconClass="text-slate-300"
                 variant="default"
                 className="col-span-2 sm:col-span-1 md:col-span-1"
               />
@@ -771,24 +784,26 @@ export default function Dashboard({ profile, onLogout }) {
                       </span>
                     </div>
 
+                    {/* Oben's cloud doesn't report charger, side stand or
+                        kill switch (always false), so show real data only. */}
                     <div className="p-3 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between">
-                      <span className="text-slate-400 font-medium">Charger</span>
-                      <span className={`font-bold px-2 py-0.5 rounded-lg text-[10px] ${liveData?.chargerConnected ? "bg-red-950/60 text-red-400 border border-red-500/30" : "bg-black/40 text-slate-500"}`}>
-                        {liveData?.chargerConnected ? "PLUGGED" : "OFF"}
+                      <span className="text-slate-400 font-medium">Status</span>
+                      <span className={`font-bold px-2 py-0.5 rounded-lg text-[10px] ${Number(liveData?.speed) > 0 ? "bg-red-950/60 text-red-400 border border-red-500/30" : "bg-black/40 text-slate-300"}`}>
+                        {Number(liveData?.speed) > 0 ? "RIDING" : "PARKED"}
                       </span>
                     </div>
 
                     <div className="p-3 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between">
-                      <span className="text-slate-400 font-medium">Side Stand</span>
-                      <span className={`font-bold px-2 py-0.5 rounded-lg text-[10px] ${liveData?.sideStandStatus ? "bg-amber-950/60 text-amber-400 border border-amber-500/30" : "bg-emerald-950/60 text-emerald-400 border border-emerald-500/30"}`}>
-                        {liveData?.sideStandStatus ? "DOWN" : "UP"}
+                      <span className="text-slate-400 font-medium">Cloud Link</span>
+                      <span className={`font-bold px-2 py-0.5 rounded-lg text-[10px] ${connectionStatus === "Telemetry Active" ? "bg-emerald-950/60 text-emerald-400 border border-emerald-500/30" : "bg-black/40 text-slate-500"}`}>
+                        {connectionStatus === "Telemetry Active" ? "LIVE" : "OFFLINE"}
                       </span>
                     </div>
 
                     <div className="p-3 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between">
-                      <span className="text-slate-400 font-medium">Kill Switch</span>
-                      <span className={`font-bold px-2 py-0.5 rounded-lg text-[10px] ${liveData?.killSwitchStatus ? "bg-red-950/60 text-red-400 border border-red-500/30" : "bg-emerald-950/60 text-emerald-400 border border-emerald-500/30"}`}>
-                        {liveData?.killSwitchStatus ? "ACTIVE" : "READY"}
+                      <span className="text-slate-400 font-medium">Last Update</span>
+                      <span className="font-bold px-2 py-0.5 rounded-lg text-[10px] bg-black/40 text-slate-300">
+                        {formatTimeAgo(liveData?.packetCreatedAt)}
                       </span>
                     </div>
                   </div>

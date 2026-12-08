@@ -288,35 +288,13 @@ export default function LiveTelemetry({
             ok={!liveData?.ignition}
           />
 
-          <State
-            label="Charger"
-            value={
-              liveData?.chargerConnected
-                ? "CONNECTED"
-                : "DISCONNECTED"
-            }
-            ok={!liveData?.chargerConnected}
-          />
+          <State label="Charger" value="NOT REPORTED" ok />
 
-          <State
-            label="Side Stand"
-            value={
-              liveData?.sideStandStatus
-                ? "DOWN"
-                : "UP"
-            }
-            ok={!liveData?.sideStandStatus}
-          />
+          {/* Side Stand: not reported by Oben's cloud (always false). */}
+          <State label="Side Stand" value="NOT REPORTED" ok />
 
-          <State
-            label="Kill Switch"
-            value={
-              liveData?.killSwitchStatus
-                ? "ACTIVE"
-                : "NORMAL"
-            }
-            ok={!liveData?.killSwitchStatus}
-          />
+          {/* Kill Switch: not reported by Oben's cloud (always false). */}
+          <State label="Kill Switch" value="NOT REPORTED" ok />
 
           <State
             label="Safe Mode"

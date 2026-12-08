@@ -1,9 +1,6 @@
 import {
   ShieldCheck,
   Key,
-  Zap,
-  ToggleLeft,
-  Power,
   Activity,
   AlertTriangle,
   AlertOctagon,
@@ -55,40 +52,12 @@ export default function SubsystemArray({
           icon={Key}
         />
 
-        <StatusPill
-          title="Charging"
-          active={liveData.chargerConnected}
-          icon={Zap}
-          colorClass="text-blue-400"
-        />
+        {/* Charging, side stand, kill switch and contactors are omitted: Oben's
+            cloud never reports them (always false). */}
 
-        <StatusPill
-          title="Side Stand"
-          active={liveData.sideStandStatus}
-          icon={ToggleLeft}
-          colorClass="text-amber-400"
-          danger
-        />
 
-        <StatusPill
-          title="Kill Switch"
-          active={liveData.killSwitchStatus}
-          icon={Power}
-          colorClass="text-amber-400"
-          danger
-        />
 
-        <StatusPill
-          title="CHG Contct"
-          active={liveData.chargeContactorStatus}
-          icon={Activity}
-        />
 
-        <StatusPill
-          title="DIS Contct"
-          active={liveData.dischargeContactorStatus}
-          icon={Activity}
-        />
 
         <StatusPill
           title="Safe Mode"
