@@ -7,6 +7,8 @@ import { BACKEND_HTTP } from "../config/api";
 
 async function request(url, options = {}) {
 
+  const token = localStorage.getItem("oben_access_token");
+
   const response = await fetch(
     `${BACKEND_HTTP}${url}`,
     {
@@ -14,6 +16,7 @@ async function request(url, options = {}) {
 
       headers: {
         "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options.headers || {}),
       },
     }

@@ -260,18 +260,8 @@ export async function refreshAccessToken() {
     let refreshToken =
       localStorage.getItem("oben_refresh_token");
 
-    // Fallback: use .env value if no stored token available
-    if (!refreshToken) {
-      refreshToken =
-        process.env.OBEN_REFRESH_TOKEN;
-    }
-
-    if (!refreshToken) {
-      console.warn(
-        "⚠️ No refresh token available (neither stored nor in .env), keeping current token"
-      );
-      return token;
-    }
+    // The backend holds Oben's refresh_token cookie, so a refresh
+    // can be requested even without a client-side refresh token.
 
     const API_BASE =
       import.meta.env.VITE_API_URL ||
