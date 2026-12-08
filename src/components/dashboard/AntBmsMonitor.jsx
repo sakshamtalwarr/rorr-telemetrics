@@ -33,6 +33,7 @@ export default function AntBmsMonitor() {
     bmsData,
     errorMessage,
     isSupported,
+    lastUpdate,
     connect,
     disconnect,
     toggleDemo,
@@ -174,6 +175,36 @@ export default function AntBmsMonitor() {
         </div>
       </div>
 
+      {/* Pairing help / live status */}
+      {!isConnected && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
+          <label className="flex items-center gap-2 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={showAllDevices}
+              onChange={(e) => setShowAllDevices(e.target.checked)}
+              className="accent-red-600"
+            />
+            Show all Bluetooth devices (if your BMS isn&apos;t named &quot;ANT…&quot;)
+          </label>
+          <span className="text-slate-500">
+            Close the official ANT BMS app first. The BMS allows only one connection.
+          </span>
+        </div>
+      )}
+      {!isSupported && (
+        <div className="p-3 rounded-2xl bg-amber-950/30 border border-amber-500/30 text-xs text-amber-200">
+          This browser has no Bluetooth access. Use the Android app, or Chrome on Android/desktop.
+        </div>
+      )}
+      {status === "connected" && (
+        <div className="text-[11px] font-mono text-slate-400">
+          {lastUpdate
+            ? `Live · updated ${new Date(lastUpdate).toLocaleTimeString("en-IN")}`
+            : "Connected · requesting data from BMS…"}
+        </div>
+      )}
+
       {/* Error Banner */}
       {errorMessage && (
         <div className="p-3.5 rounded-2xl bg-red-950/40 border border-red-500/30 text-xs text-red-300 flex items-center gap-2.5">
@@ -281,7 +312,7 @@ export default function AntBmsMonitor() {
 
             <div className="p-3 rounded-xl bg-black/40 border border-white/5">
               <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">
-                CHG Duration
+                BMS Runtime
               </span>
               <p className="text-sm sm:text-base font-black text-slate-200 font-mono mt-0.5">
                 {bmsData.chargeDuration || "--"}
@@ -365,9 +396,9 @@ export default function AntBmsMonitor() {
           </div>
           <p
             className={`text-lg sm:text-xl font-black font-mono mt-1 ${
-              bmsData.current < 0
+              bmsData.batteryStatus === "CHG"
                 ? "text-teal-400"
-                : bmsData.current > 0
+                : bmsData.batteryStatus === "DISCHG"
                 ? "text-red-400"
                 : "text-slate-300"
             }`}
@@ -376,7 +407,7 @@ export default function AntBmsMonitor() {
             <span className="text-xs font-semibold">A</span>
           </p>
           <span className="text-[9px] text-slate-500 font-mono block">
-            {bmsData.current < 0 ? "Charging" : bmsData.current > 0 ? "Discharge" : "Idle"}
+            {bmsData.batteryStatus === "CHG" ? "Charging" : bmsData.batteryStatus === "DISCHG" ? "Discharging" : "Idle"}
           </span>
         </div>
 
@@ -574,7 +605,7 @@ export default function AntBmsMonitor() {
               Probe T1
             </span>
             <p className="text-xl font-black text-sky-400 font-mono mt-1">
-              {bmsData.temp1}°<span className="text-xs font-semibold text-slate-400">C</span>
+              {bmsData.temp1 ?? "--"}°<span className="text-xs font-semibold text-slate-400">C</span>
             </p>
             <span className="text-[9px] text-slate-500 font-mono block">Pack Zone A</span>
           </div>
@@ -585,7 +616,7 @@ export default function AntBmsMonitor() {
               Probe T2
             </span>
             <p className="text-xl font-black text-sky-400 font-mono mt-1">
-              {bmsData.temp2}°<span className="text-xs font-semibold text-slate-400">C</span>
+              {bmsData.temp2 ?? "--"}°<span className="text-xs font-semibold text-slate-400">C</span>
             </p>
             <span className="text-[9px] text-slate-500 font-mono block">Pack Zone B</span>
           </div>
@@ -596,7 +627,7 @@ export default function AntBmsMonitor() {
               Probe T3
             </span>
             <p className="text-xl font-black text-sky-400 font-mono mt-1">
-              {bmsData.temp3}°<span className="text-xs font-semibold text-slate-400">C</span>
+              {bmsData.temp3 ?? "--"}°<span className="text-xs font-semibold text-slate-400">C</span>
             </p>
             <span className="text-[9px] text-slate-500 font-mono block">Pack Zone C</span>
           </div>
@@ -607,7 +638,7 @@ export default function AntBmsMonitor() {
               Probe T4
             </span>
             <p className="text-xl font-black text-sky-400 font-mono mt-1">
-              {bmsData.temp4}°<span className="text-xs font-semibold text-slate-400">C</span>
+              {bmsData.temp4 ?? "--"}°<span className="text-xs font-semibold text-slate-400">C</span>
             </p>
             <span className="text-[9px] text-slate-500 font-mono block">Pack Zone D</span>
           </div>
@@ -622,7 +653,7 @@ export default function AntBmsMonitor() {
           <div className="flex items-center gap-2">
             <Cpu className="w-4 h-4 text-red-400" />
             <h4 className="font-bold text-white text-sm">
-              Cell Voltages ({bmsData.cells.length}S LFP)
+              Cell Voltages ({bmsData.cells.length}S)
             </h4>
           </div>
 
