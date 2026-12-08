@@ -126,7 +126,7 @@ export default function TripLogs({
       if (!groups[dateKey]) {
         groups[dateKey] = {
           dateKey,
-          label: formatISTDate(raw, { weekday: "long", month: "long", day: "numeric", year: "numeric" }),
+          label: formatISTDate(raw, { weekday: "short", month: "short", day: "numeric" }),
           trips: [],
           totalDistance: 0,
           totalDurationMins: 0,
@@ -286,15 +286,17 @@ export default function TripLogs({
               return (
                 <div key={dateKey} className="space-y-3">
                   {/* DATE GROUP HEADER */}
-                  <div className="sticky top-0 z-10 py-1.5 px-3 rounded-xl bg-gradient-to-r from-red-950/80 via-black/90 to-red-950/50 border border-red-500/30 backdrop-blur-md flex items-center justify-between">
+                  <div className="sticky top-0 z-10 py-1.5 px-3 rounded-xl bg-gradient-to-r from-red-950/80 via-black/90 to-red-950/50 border border-red-500/30 backdrop-blur-md flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Calendar className="w-3.5 h-3.5 text-red-400" />
-                      <span className="text-xs font-bold text-white tracking-wide">
+                      <span className="text-xs font-bold text-white tracking-wide whitespace-nowrap">
                         {group.label}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 text-[10px] font-mono text-slate-300">
-                      <span className="text-red-400 font-bold">{group.trips.length} Trips</span>
+                    <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-300 whitespace-nowrap">
+                      <span className="text-red-400 font-bold">
+                        {group.trips.length} {group.trips.length === 1 ? "ride" : "rides"}
+                      </span>
                       <span>•</span>
                       <span className="text-white font-bold">{Number(group.totalDistance).toFixed(1)} km</span>
                       <span>•</span>
@@ -400,7 +402,7 @@ export default function TripLogs({
                               {socConsumed !== undefined && (
                                 <span className="flex items-center gap-1 text-red-300 font-bold">
                                   <Zap className="w-3 h-3 text-red-400" />
-                                  <span>-{socConsumed}% SOC</span>
+                                  <span>{Number(socConsumed) > 0 ? `−${socConsumed}` : "0"}% SOC</span>
                                 </span>
                               )}
                             </div>

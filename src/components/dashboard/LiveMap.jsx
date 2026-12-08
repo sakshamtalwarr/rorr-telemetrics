@@ -794,8 +794,8 @@ export default function LiveMap({
         {/* =================================================
             TOP HEADER CONTROL BAR
         ================================================= */}
-        <div className="relative z-[2000] px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4 bg-black/80 backdrop-blur-xl border-b border-red-500/20">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="relative z-[2000] px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-4 bg-black/80 backdrop-blur-xl border-b border-red-500/20">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 w-full sm:w-auto sm:flex-1">
             <div className="p-2 bg-red-600/20 rounded-xl border border-red-500/30 text-red-400 shrink-0">
               <MapPin className="w-4 h-4" />
             </div>
@@ -805,7 +805,9 @@ export default function LiveMap({
                 <p className="text-xs sm:text-sm font-bold text-white truncate">
                   {viewMode === "routes" && currentTripToDisplay
                     ? getTripRouteTitle(currentTripToDisplay)
-                    : (address || "Live Motorcycle Position")}
+                    : (address ||
+                        (validPosition && getAreaName(latitude, longitude)) ||
+                        "Live Position")}
                 </p>
                 {activeTrip && (
                   <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[9px] font-mono font-bold animate-pulse shrink-0">
@@ -813,15 +815,15 @@ export default function LiveMap({
                   </span>
                 )}
               </div>
-              <p className="text-[9px] sm:text-[10px] font-mono text-slate-400">
+              <p className="text-[9px] sm:text-[10px] font-mono text-slate-400 truncate">
                 {isLoadingCloudPath ? (
                   <span className="text-amber-400 font-bold animate-pulse flex items-center gap-1">
-                    <span>🌐 Fetching GPS route path directly from Oben server...</span>
+                    <span>Loading route…</span>
                   </span>
                 ) : viewMode === "routes" && currentTripToDisplay ? (
                   `${currentTripToDisplay.distanceKm || 0} km • ${currentTripToDisplay.durationMinutes || 0} min • Top: ${currentTripToDisplay.topSpeed || 0} km/h`
                 ) : validPosition ? (
-                  `${latitude.toFixed(6)}° N, ${longitude.toFixed(6)}° E`
+                  `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`
                 ) : (
                   "Awaiting GPS Satellites..."
                 )}
@@ -830,7 +832,7 @@ export default function LiveMap({
           </div>
 
           {/* VIEW MODE TOGGLE BUTTONS */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 w-full sm:w-auto">
             <div className="p-1 rounded-xl bg-black/60 border border-white/10 flex items-center gap-1">
               <button
                 type="button"
@@ -950,7 +952,7 @@ export default function LiveMap({
               </div>
 
               {/* TELEMETRY FOOTER (BOTTOM LEFT) */}
-              <div className="absolute left-3 bottom-3 z-[1000] flex items-center gap-2 sm:gap-3 px-3 py-2 rounded-2xl border border-white/10 bg-black/85 backdrop-blur-xl text-slate-300 text-[10px] font-mono shadow-lg">
+              <div className="absolute left-3 bottom-7 z-[1000] flex items-center gap-2 sm:gap-3 px-3 py-2 rounded-2xl border border-white/10 bg-black/85 backdrop-blur-xl text-slate-300 text-[10px] font-mono shadow-lg">
                 <div className="flex items-center gap-1 text-slate-400">
                   <Zap className="w-3.5 h-3.5 text-amber-400" />
                   <span>{batteryVoltage ?? 0}V</span>

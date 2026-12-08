@@ -67,11 +67,12 @@ export default function Header({
           <div
             onClick={() => onNavigate("overview")}
             className="
+              hidden sm:flex
               cursor-pointer
               rounded-2xl
               bg-[#13151D] border border-red-500/30
               px-2.5 py-1.5 sm:px-3 sm:py-1.5
-              flex items-center justify-center
+              items-center justify-center
               shadow-[0_4px_12px_rgba(220,38,38,0.35),inset_0_1px_2px_rgba(255,255,255,0.2)]
               active:scale-95 transition-transform
             "
@@ -93,7 +94,7 @@ export default function Header({
                 className="
                   cursor-pointer
                   text-base sm:text-xl font-black tracking-tight
-                  text-white truncate
+                  text-white whitespace-nowrap shrink-0
                 "
               >
                 OBEN RORR
@@ -101,7 +102,7 @@ export default function Header({
 
               <span
                 className="
-                  inline-flex items-center px-2 py-0.5
+                  hidden sm:inline-flex items-center px-2 py-0.5
                   rounded-full text-[9px] font-mono font-bold
                   bg-red-500/20 text-red-400 border border-red-500/30
                   shadow-xs

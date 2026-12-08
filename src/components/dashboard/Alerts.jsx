@@ -147,10 +147,10 @@ const CATEGORIES = [
 ];
 
 export default function Alerts({ alerts = [], onNavigate = null }) {
-  const [alertList, setAlertList] = useState(() => {
-    if (Array.isArray(alerts) && alerts.length > 0) return alerts;
-    return DEFAULT_OBEN_ALERTS;
-  });
+  // Only real alerts from the bike (no demo entries mixed in).
+  const [alertList, setAlertList] = useState(() =>
+    Array.isArray(alerts) ? alerts : []
+  );
 
   const [activeCategory, setActiveCategory] = useState("all");
   const [sosCountdown, setSosCountdown] = useState(null); // null or number of seconds (e.g. 30)
@@ -267,16 +267,8 @@ export default function Alerts({ alerts = [], onNavigate = null }) {
 
   // Sync incoming server alerts if provided
   useEffect(() => {
-    if (Array.isArray(alerts) && alerts.length > 0) {
-      setAlertList((prev) => {
-        const merged = [...alerts];
-        DEFAULT_OBEN_ALERTS.forEach((da) => {
-          if (!merged.some((m) => m.packetId === da.packetId || m.title === da.title)) {
-            merged.push(da);
-          }
-        });
-        return merged;
-      });
+    if (Array.isArray(alerts)) {
+      setAlertList(alerts);
     }
   }, [alerts]);
 

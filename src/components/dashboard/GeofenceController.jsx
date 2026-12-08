@@ -255,7 +255,7 @@ export default function GeofenceController({
 
 
 
-      <div className="mt-6 gap-3">
+      <div className="mt-6 grid grid-cols-3 gap-2">
 
 
 
@@ -264,7 +264,8 @@ export default function GeofenceController({
           onClick={onToggle}
           disabled={saving}
           className="
-            rounded-xl border px-4 py-3 text-xs font-bold uppercase tracking-wider
+            flex items-center justify-center gap-1.5
+            rounded-xl border px-3 py-3 text-xs font-bold uppercase tracking-wider
             transition-all
             duration-200
             ease-in-out
@@ -294,7 +295,7 @@ export default function GeofenceController({
           type="button"
           onClick={onUseBikeLocation}
           disabled={saving}
-          className="rounded-xl border border-blue-500/20 bg-blue-500/10 px-4 py-3 text-xs font-bold uppercase tracking-wider transition-all duration-200 ease-in-out hover:bg-blue-500/15"
+          className="flex items-center justify-center gap-1.5 rounded-xl border border-blue-500/20 bg-blue-500/10 px-3 py-3 text-xs font-bold uppercase tracking-wider text-blue-300 transition-all duration-200 ease-in-out hover:bg-blue-500/15 disabled:opacity-60"
         >
 
 
@@ -304,9 +305,15 @@ export default function GeofenceController({
         </button>
 
 
-        <Save
-          className="h-3.5 w-3.5 animate-pulse"
-        /> Saving
+        <button
+          type="button"
+          onClick={onSave}
+          disabled={saving}
+          className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-3 text-xs font-bold uppercase tracking-wider text-emerald-300 transition-all duration-200 ease-in-out hover:bg-emerald-500/20 disabled:opacity-60"
+        >
+          <Save className={`h-3.5 w-3.5 ${saving ? "animate-pulse" : ""}`} />
+          {saving ? "Saving…" : "Save"}
+        </button>
 
       </div>
 

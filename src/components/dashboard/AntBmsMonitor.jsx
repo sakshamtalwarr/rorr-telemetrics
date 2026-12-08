@@ -398,7 +398,7 @@ export default function AntBmsMonitor() {
         <div className="p-3.5 rounded-2xl bg-[#0E1018] border border-red-500/20 shadow-inner">
           <div className="flex items-center gap-1.5 text-[9px] uppercase font-bold text-slate-400 tracking-wider">
             <Zap className="w-3.5 h-3.5 text-rose-400" />
-            <span>MaxunitV</span>
+            <span>Max Cell</span>
           </div>
           <p className="text-lg sm:text-xl font-black text-rose-400 font-mono mt-1">
             {bmsData.maxCell} <span className="text-xs font-semibold">V</span>
@@ -412,7 +412,7 @@ export default function AntBmsMonitor() {
         <div className="p-3.5 rounded-2xl bg-[#0E1018] border border-red-500/20 shadow-inner">
           <div className="flex items-center gap-1.5 text-[9px] uppercase font-bold text-slate-400 tracking-wider">
             <Zap className="w-3.5 h-3.5 text-amber-400" />
-            <span>MinunitV</span>
+            <span>Min Cell</span>
           </div>
           <p className="text-lg sm:text-xl font-black text-amber-400 font-mono mt-1">
             {bmsData.minCell} <span className="text-xs font-semibold">V</span>
@@ -426,7 +426,7 @@ export default function AntBmsMonitor() {
         <div className="p-3.5 rounded-2xl bg-[#0E1018] border border-red-500/20 shadow-inner">
           <div className="flex items-center gap-1.5 text-[9px] uppercase font-bold text-slate-400 tracking-wider">
             <Layers className="w-3.5 h-3.5 text-emerald-400" />
-            <span>AvgunitV</span>
+            <span>Avg Cell</span>
           </div>
           <p className="text-lg sm:text-xl font-black text-emerald-400 font-mono mt-1">
             {bmsData.avgCell} <span className="text-xs font-semibold">V</span>
@@ -438,7 +438,7 @@ export default function AntBmsMonitor() {
         <div className="p-3.5 rounded-2xl bg-[#0E1018] border border-red-500/20 shadow-inner">
           <div className="flex items-center gap-1.5 text-[9px] uppercase font-bold text-slate-400 tracking-wider">
             <Activity className="w-3.5 h-3.5 text-purple-400" />
-            <span>unitVDiff</span>
+            <span>Cell Spread</span>
           </div>
           <p className="text-lg sm:text-xl font-black text-purple-400 font-mono mt-1">
             {bmsData.deltaV} <span className="text-xs font-semibold">V</span>
@@ -452,7 +452,7 @@ export default function AntBmsMonitor() {
         <div className="p-3.5 rounded-2xl bg-[#0E1018] border border-red-500/20 shadow-inner">
           <div className="flex items-center gap-1.5 text-[9px] uppercase font-bold text-slate-400 tracking-wider">
             <Repeat className="w-3.5 h-3.5 text-cyan-400" />
-            <span>TotalCycle</span>
+            <span>Total Cycled</span>
           </div>
           <p className="text-sm sm:text-base font-black text-cyan-300 font-mono mt-1.5 truncate">
             {bmsData.totalCycleAh}
@@ -470,7 +470,7 @@ export default function AntBmsMonitor() {
           <div className="flex items-center justify-between pb-2 border-b border-white/5">
             <span className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              ProtectInfo
+              Protection
             </span>
             <span className="text-[10px] font-mono font-bold text-slate-400">
               {protectionsList.length === 0 ? "Normal Operation" : `${protectionsList.length} Triggered`}
@@ -502,7 +502,7 @@ export default function AntBmsMonitor() {
           <div className="flex items-center justify-between pb-2 border-b border-white/5">
             <span className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
               <AlertTriangle className="w-4 h-4 text-amber-400" />
-              WarningInfo
+              Warnings
             </span>
             <span className="text-[10px] font-mono font-bold text-amber-400">
               {warningsList.length} Active Notice{warningsList.length !== 1 ? "s" : ""}
@@ -622,7 +622,7 @@ export default function AntBmsMonitor() {
           <div className="flex items-center gap-2">
             <Cpu className="w-4 h-4 text-red-400" />
             <h4 className="font-bold text-white text-sm">
-              UnitV Individual Cell Matrix ({bmsData.cells.length}S LFP Configuration)
+              Cell Voltages ({bmsData.cells.length}S LFP)
             </h4>
           </div>
 

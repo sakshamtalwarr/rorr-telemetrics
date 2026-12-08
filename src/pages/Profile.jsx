@@ -38,7 +38,12 @@ export default function Profile({
   const vin = vehicle?.VIN || liveData?.VIN || OFFICIAL_BIKE_RC.rc_chasi_no;
   const imei = vehicle?.IMEI || liveData?.IMEI || "864201948201948";
   const vcuId = vehicle?.VCUID || liveData?.VCUID || "VCU-RR-9042";
-  const regNo = OFFICIAL_BIKE_RC.rc_regn_no;
+  // Prefer the registration Oben has on file.
+  const regNo = profile?.customerDetails?.registrationNumber || OFFICIAL_BIKE_RC.rc_regn_no;
+  const firmware =
+    liveData?.vcuFirmwareVersion && liveData.vcuFirmwareVersion !== "Syncing..."
+      ? liveData.vcuFirmwareVersion
+      : "—";
   const motorNo = OFFICIAL_BIKE_RC.rc_eng_no;
 
   return (
@@ -365,7 +370,7 @@ export default function Profile({
 
               <div className="p-3 rounded-2xl bg-black/30 border border-white/5 flex flex-col justify-between">
                 <span className="text-slate-500 font-mono text-[10px] uppercase">VCU Firmware</span>
-                <span className="font-mono font-bold text-red-400 text-sm mt-1">v3.4.12-PROD</span>
+                <span className="font-mono font-bold text-red-400 text-sm mt-1 break-all">{firmware}</span>
               </div>
             </div>
           </GlassCard>

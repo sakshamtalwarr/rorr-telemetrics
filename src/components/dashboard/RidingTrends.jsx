@@ -621,7 +621,7 @@ export default function RidingTrends() {
           label="BUSIEST EVENT"
           value={
             summary.busiestTrips > 0
-              ? `${summary.busiestTrips} rides`
+              ? `${summary.busiestTrips} ${summary.busiestTrips === 1 ? "ride" : "rides"}`
               : "--"
           }
           accent="text-purple-300"

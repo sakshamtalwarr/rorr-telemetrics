@@ -35,6 +35,7 @@ import RidingTrends from "./components/dashboard/RidingTrends";
 import TripLogs from "./components/dashboard/TripLogs";
 import TripHistory from "./components/dashboard/TripHistory";
 import AllRidesMap from "./components/dashboard/AllRidesMap";
+import { getPlaceAddress, usePlaceNames } from "./utils/locationUtils";
 import TripDetailsModal from "./components/dashboard/TripDetailsModal";
 import Alerts from "./components/dashboard/Alerts";
 import Profile from "./pages/Profile";
@@ -102,6 +103,7 @@ function getPageFromHash() {
 
 export default function Dashboard({ profile, onLogout }) {
   const { liveData, connectionStatus } = useVehicleTelemetry();
+  usePlaceNames(); // re-render when place names load
 
   const [alerts, setAlerts] = useState([]);
   const [trips, setTrips] = useState(() => {
@@ -693,11 +695,16 @@ export default function Dashboard({ profile, onLogout }) {
                       <div className="p-3.5 rounded-full bg-red-600 shadow-[0_0_20px_rgba(220,38,38,0.7)] text-white mb-2 animate-pulse">
                         <MapPin className="w-6 h-6" />
                       </div>
-                      <p className="text-xs font-mono font-bold text-slate-200">
+                      <p className="text-sm font-bold text-slate-100">
                         {liveData?.latitude && liveData?.longitude
-                          ? `${Number(liveData.latitude).toFixed(5)}° N, ${Number(liveData.longitude).toFixed(5)}° E`
+                          ? getPlaceAddress(liveData.latitude, liveData.longitude)
                           : "Acquiring GPS Signal..."}
                       </p>
+                      {liveData?.latitude && liveData?.longitude && (
+                        <p className="text-[10px] font-mono text-slate-500 mt-0.5">
+                          {Number(liveData.latitude).toFixed(5)}, {Number(liveData.longitude).toFixed(5)}
+                        </p>
+                      )}
                       <span className="text-[11px] text-red-300 font-medium mt-1">
                         Geofence: {geofence?.enabled ? `Active (${geofence.radius}m)` : "Disabled"}
                       </span>
