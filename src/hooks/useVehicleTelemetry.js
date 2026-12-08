@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { BACKEND_WS } from "../config/api";
+import { getAccessToken } from "../services/authApi";
 
 
 // =====================================================
@@ -704,7 +705,7 @@ export default function useVehicleTelemetry() {
 
         socket =
           new WebSocket(
-            BACKEND_WS
+            `${BACKEND_WS}?token=${encodeURIComponent(getAccessToken() || "")}`
           );
 
       } catch (error) {

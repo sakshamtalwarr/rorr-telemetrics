@@ -1,3 +1,5 @@
+import { getAuthHeaders, handleUnauthorized } from "./authApi";
+
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 function urlBase64ToUint8Array(base64String) {
@@ -60,12 +62,13 @@ export async function subscribeToPush(preferences = { alerts: true, weeklyReport
 
   const subRes = await fetch(`${API_BASE}/api/push/subscribe`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify({
       subscription: subscription.toJSON(),
       preferences,
     }),
   });
+  if (subRes.status === 401) handleUnauthorized();
   const subData = await subRes.json();
   if (!subRes.ok || !subData?.success) {
     throw new Error(subData?.error || "Failed to register push subscription on server.");
@@ -83,7 +86,7 @@ export async function unsubscribeFromPush() {
 
   await fetch(`${API_BASE}/api/push/unsubscribe`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify({ endpoint }),
   });
 
@@ -98,12 +101,13 @@ export async function updatePushPreferences(preferences) {
 
   const res = await fetch(`${API_BASE}/api/push/preferences`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify({
       endpoint: subscription.endpoint,
       ...preferences,
     }),
   });
+  if (res.status === 401) handleUnauthorized();
   const data = await res.json();
   if (!res.ok || !data?.success) {
     throw new Error(data?.error || "Failed to update notification preferences.");
@@ -114,8 +118,9 @@ export async function updatePushPreferences(preferences) {
 export async function sendTestPushNotification() {
   const res = await fetch(`${API_BASE}/api/push/test`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
   });
+  if (res.status === 401) handleUnauthorized();
   const data = await res.json();
   if (!res.ok || !data?.success) {
     throw new Error(data?.error || "Failed to send test notification.");
@@ -126,8 +131,9 @@ export async function sendTestPushNotification() {
 export async function sendWeeklyReportNotification() {
   const res = await fetch(`${API_BASE}/api/push/weekly-report`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
   });
+  if (res.status === 401) handleUnauthorized();
   const data = await res.json();
   if (!res.ok || !data?.success) {
     throw new Error(data?.error || "Failed to send weekly report notification.");

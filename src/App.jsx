@@ -506,14 +506,19 @@ export default function App() {
           "📭 No cached profile found."
         );
 
-        /*
-         * We DO NOT show Login here.
-         *
-         * The token is still valid.
-         *
-         * We temporarily keep checking while the
-         * backend wakes up.
-         */
+        // Token is locally valid: open the dashboard now with a
+        // placeholder profile; the real one loads in the background.
+        if (!cancelled && !isTokenExpired(token)) {
+          setProfile(
+            createFallbackProfile()
+          );
+          setAuthenticated(
+            true
+          );
+          setCheckingAuth(
+            false
+          );
+        }
       }
 
       // =================================================
@@ -524,7 +529,7 @@ export default function App() {
 
         const user =
           await getProfileWithRetry(
-            5
+            3
           );
 
         if (cancelled) {

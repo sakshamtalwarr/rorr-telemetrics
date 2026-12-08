@@ -1,4 +1,5 @@
 import { BACKEND_HTTP } from "../config/api";
+import { getAuthHeaders, handleUnauthorized } from "./authApi";
 
 
 // =====================================================
@@ -7,8 +8,6 @@ import { BACKEND_HTTP } from "../config/api";
 
 async function request(url, options = {}) {
 
-  const token = localStorage.getItem("oben_access_token");
-
   const response = await fetch(
     `${BACKEND_HTTP}${url}`,
     {
@@ -16,12 +15,16 @@ async function request(url, options = {}) {
 
       headers: {
         "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...getAuthHeaders(),
         ...(options.headers || {}),
       },
     }
   );
 
+
+  if (response.status === 401) {
+    handleUnauthorized();
+  }
 
   if (!response.ok) {
 

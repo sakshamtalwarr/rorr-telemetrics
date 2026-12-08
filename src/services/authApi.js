@@ -218,7 +218,28 @@ export async function verifyOtp(
 // =====================================================
 
 export function getAccessToken() {
-  return localStorage.getItem(ACCESS_TOKEN_KEY);
+  const token = localStorage.getItem(ACCESS_TOKEN_KEY);
+
+  // Older builds could save a non-JWT status string here
+  // ("Login successful"); treat that as logged out.
+  if (token && token.split(".").length !== 3) {
+    localStorage.removeItem(ACCESS_TOKEN_KEY);
+    return null;
+  }
+
+  return token;
+}
+
+export function getAuthHeaders() {
+  const token = getAccessToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+// Called when the backend rejects our token: drop the session and
+// return to the login screen.
+export function handleUnauthorized() {
+  clearAuth();
+  window.location.reload();
 }
 
 // =====================================================
@@ -582,8 +603,7 @@ export async function getProfile() {
             Accept: "application/json",
           },
 
-          // Give Render enough time to wake.
-          timeout: 30000,
+          timeout: 15000,
         });
 
         console.log("📦 Full profile response:", response.data);
